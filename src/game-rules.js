@@ -1,12 +1,17 @@
 import { splitBitmap } from './puzzle.js';
+import { wordToBitmap } from './server/word-grid.js';
 
 // Server-only domain logic. Do not import this module into a browser bundle:
 // the state contains the answer and all fragments.
-export function createMatch({ roomId, hostId, players, word, bitmap, fragments = 5, answerSeconds = 15, random = Math.random }) {
+export function createMatch({ roomId, hostId, players, word, bitmap, language = 'en', fragments = 5, answerSeconds = 15, random = Math.random }) {
   if (!roomId || !hostId || !Array.isArray(players) || players.length < 1 || players.length > 12 || new Set(players).size !== players.length || !players.includes(hostId)) throw new Error('Invalid players or host');
-  if (typeof word !== 'string' || !/^[A-Z]{2,10}$/.test(word)) throw new Error('Unsupported word');
+  if (typeof word !== 'string') throw new Error('Unsupported word');
+  const normalizedWord = word.normalize('NFC').toLocaleUpperCase(language);
+  if (Array.from(normalizedWord).length !== Array.from(word.normalize('NFC')).length) throw new Error('Unsupported word');
+  const mask = bitmap ?? wordToBitmap(word, language);
+  if (!/^[A-ZÁÉÍÓÚÜÑ]{2,10}$/u.test(normalizedWord)) throw new Error('Unsupported word');
   if (!Number.isInteger(answerSeconds) || answerSeconds < 5 || answerSeconds > 30) throw new Error('Invalid answer timer');
-  return { roomId, hostId, players: [...players], word, fragments: splitBitmap(bitmap, fragments, random), phase: 'playing', queue: [], answerSeconds, answerDeadline: null, scores: Object.fromEntries(players.map(id => [id, 0])), cooldowns: {}, version: 0 };
+  return { roomId, hostId, players: [...players], word: normalizedWord, fragments: splitBitmap(mask, fragments, random), phase: 'playing', queue: [], answerSeconds, answerDeadline: null, scores: Object.fromEntries(players.map(id => [id, 0])), cooldowns: {}, version: 0 };
 }
 
 function startNextTurn(match, now) {
@@ -44,7 +49,9 @@ export function act(match, { roomId, actorId, type, answer, now, expectedVersion
   } else if (type === 'answer') {
     if (next.phase !== 'playing' || next.queue[0] !== actorId || typeof answer !== 'string' || answer.length > 100) throw new Error('Not your turn');
     next.queue.shift();
-    if (answer.trim().normalize('NFC').toUpperCase() === next.word.normalize('NFC').toUpperCase()) { next.scores[actorId] += next.word.length; next.phase = 'revealed'; next.queue = []; next.answerDeadline = null; }
+    const canonical = answer.trim().normalize('NFC');
+    const upper = canonical.toUpperCase();
+    if (Array.from(canonical).length === Array.from(upper).length && upper === next.word.normalize('NFC').toUpperCase()) { next.scores[actorId] += next.word.length; next.phase = 'revealed'; next.queue = []; next.answerDeadline = null; }
     else { next.scores[actorId] -= 1; next.cooldowns[actorId] = now + 30000; startNextTurn(next, now); }
   } else if (type === 'skip') {
     if (next.hostId !== actorId || next.phase !== 'playing') throw new Error('Forbidden');

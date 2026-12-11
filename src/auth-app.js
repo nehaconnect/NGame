@@ -96,7 +96,7 @@ function render() {
   if (signedIn && username && client && import.meta.env.VITE_ENABLE_ROOM_PREVIEW === 'true') {
     const container = document.createElement('section');
     document.querySelector('.auth-card').append(container);
-    disposeRoom = mountWaitingRoom(container, client);
+    disposeRoom = mountWaitingRoom(container, client, { enableMatches: import.meta.env.VITE_ENABLE_MATCH_PREVIEW === 'true', userId: user.id });
   }
 }
 

@@ -55,3 +55,18 @@ test('empty answers are incorrect and player capacity is twelve', () => {
   assert.doesNotThrow(() => createMatch({ roomId:'r', hostId:players[0], players, word:'CAT', bitmap:[[true,true,true]], fragments:2 }));
   assert.throws(() => createMatch({ roomId:'r', hostId:players[0], players:[...players,'extra'], word:'CAT', bitmap:[[true,true,true]], fragments:2 }));
 });
+
+test('server match creates fragments from a Spanish word without losing accents', () => {
+  let state = createMatch({ roomId:'r', hostId:'alice', players:['alice'], word:'niño', language:'es', random:() => 0.25 });
+  state = act(state, {roomId:'r',actorId:'alice',type:'raise',now:1,expectedVersion:0});
+  state = act(state, {roomId:'r',actorId:'alice',type:'answer',answer:'NINO',now:2,expectedVersion:1});
+  assert.equal(state.scores.alice,-1);
+  assert.equal(state.phase,'playing');
+});
+
+test('case expansion does not silently accept a different answer', () => {
+  let state = createMatch({ roomId:'r', hostId:'alice', players:['alice'], word:'SS', language:'en', random:() => 0.25 });
+  state = act(state, {roomId:'r',actorId:'alice',type:'raise',now:1,expectedVersion:0});
+  state = act(state, {roomId:'r',actorId:'alice',type:'answer',answer:'ß',now:2,expectedVersion:1});
+  assert.equal(state.scores.alice,-1);
+});

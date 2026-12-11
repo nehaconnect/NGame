@@ -1,5 +1,14 @@
 # NGame development tracker
 
+## Current checkpoint — local game not yet playable
+
+- Installed Supabase migration `20261211183700_match_start` in NGame Project. It adds private match, seat, round, queue and word-asset tables; all gameplay RPC execution remains revoked for both anonymous and authenticated users. Existing room and account records were preserved. No Vercel project was found in the connected team and no deployment was made.
+- Added 12 English and 12 Spanish level-two authored sample words directly to the private word-asset table. These are unreviewed development data, not complete or production-ready language coverage; Hindi, Korean and other levels are not yet populated or correctly rendered. See `docs/WORD_ASSETS.md`.
+- Added a server-only Latin bitmap generator; draft database word selection and fragment splitting; match discovery, scoring, queue, completion and tie-breaker operations; and a match interface behind the disabled `VITE_ENABLE_MATCH_PREVIEW` flag.
+- Verification: 18 Node tests and the build passed. Four database test scripts passed in separate rollback-only transactions, including simulated authenticated-role access and a tie-breaker. No actual two-browser gameplay test was run. The running local server is `http://127.0.0.1:5173/`, but only sign-in and room functions are currently available.
+- **Next exact implementation task:** finish and test server-owned presence, 60-second seat expiry/reconnect, host transfer, two-hour limit, abandoned-match cleanup and answer timeouts without client actions; then complete reviewed multilingual assets and settings/progression, verify security and concurrent room actions, enable match grants and local preview flag, and run a real two-user match through results. Solo play, rematches, notifications, admin and other approved features remain outstanding.
+- Do not deploy Vercel previews or production without the user's explicit approval after local testing. Do not treat the current unit tests or migration as proof of a playable platform.
+
 ## Completed
 
 1. Read the product brief and UI references; applied NGame branding (not the superseded NPLAY name).

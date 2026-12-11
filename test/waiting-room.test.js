@@ -31,6 +31,26 @@ test('room controls call the authenticated client and display errors safely', as
   } finally { globalThis.document = previousDocument; }
 });
 
+test('enabled match preview offers the host a validated start control', async () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = { createElement: tag => new Element(tag) };
+  try {
+    const container = new Element('section'); const calls = [];
+    mountWaitingRoom(container, { rpc: async (name, args) => {
+      calls.push({ name, args });
+      if (name === 'get_room_match') return { data: { state:'waiting' }, error:null };
+      return { data: { id:'room', code:'ABC123', host_id:'host', members:[] }, error:null };
+    } }, { enableMatches:true, userId:'host', schedule: () => 1, cancel: () => {} });
+    const create = container.children.find(element => element.textContent === 'Create room');
+    await create.listeners.click();
+    const controls = container.children.find(element => element.children.some(child => child.textContent === 'Start game'));
+    assert.ok(controls);
+    const start = controls.children.find(element => element.textContent === 'Start game');
+    await start.listeners.click();
+    assert.ok(calls.some(call => call.name === 'start_game_match' && call.args.settings.word_count === 10));
+  } finally { globalThis.document = previousDocument; }
+});
+
 test('refresh renders player names as text and marks the host', async () => {
   const previousDocument = globalThis.document;
   globalThis.document = { createElement: tag => new Element(tag) };

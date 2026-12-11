@@ -1,7 +1,7 @@
 /** Render only the fragment and state returned by the server. The server must
  * own the clock, answer, scoring and authorization; this is not a game engine.
  */
-export function mountMatchView(container, roomClient, matchId, { pollMs = 2000, schedule = setInterval, cancel = clearInterval } = {}) {
+export function mountMatchView(container, roomClient, matchId, { pollMs = 2000, schedule = setInterval, cancel = clearInterval, isHost = false } = {}) {
   let disposed = false;
   let busy = false;
   let version = null;
@@ -15,13 +15,17 @@ export function mountMatchView(container, roomClient, matchId, { pollMs = 2000, 
   const withdraw = document.createElement('button'); withdraw.className = 'btn ghost'; withdraw.textContent = 'Withdraw hand';
   const input = document.createElement('input'); input.setAttribute('aria-label', 'Your answer'); input.maxLength = 100;
   const answer = document.createElement('button'); answer.className = 'btn pink'; answer.textContent = 'Submit answer';
+  const skip = document.createElement('button'); skip.className = 'btn ghost'; skip.textContent = 'Skip word'; skip.hidden = !isHost;
+  const next = document.createElement('button'); next.className = 'btn ghost'; next.textContent = 'Next word'; next.hidden = true;
+  const end = document.createElement('button'); end.className = 'btn ghost'; end.textContent = 'End match'; end.hidden = !isHost;
   controls.append(raise, withdraw, input, answer);
+  controls.append(skip, next, end);
   container.append(title, status, grid, scores, queue, controls);
 
   function render(state) {
-    if (!state || !Number.isSafeInteger(state.version) || !['countdown','playing','revealed'].includes(state.phase)) throw new Error('Invalid game state');
+    if (!state || !Number.isSafeInteger(state.version) || !['countdown','playing','revealed','ended'].includes(state.phase)) throw new Error('Invalid game state');
     version = state.version;
-    status.textContent = state.phase === 'countdown' ? 'Get ready — countdown in progress.' : state.phase === 'revealed' ? `Word revealed: ${state.answer ?? ''}` : `Level ${state.level} · Fragment ${Number(state.slide) + 1}`;
+    status.textContent = state.phase === 'ended' ? `Match finished${state.winner ? ` · Winner: ${state.winner}` : ''}` : state.phase === 'countdown' ? 'Get ready — countdown in progress.' : state.phase === 'revealed' ? `Word: ${state.answer ?? ''} · ${state.meaning ?? ''} ${state.example ?? ''}` : `Level ${state.level} · Fragment ${Number(state.slide) + 1}`;
     grid.textContent = '';
     if (Array.isArray(state.fragment)) {
       const width = state.fragment[0]?.length;
@@ -37,8 +41,19 @@ export function mountMatchView(container, roomClient, matchId, { pollMs = 2000, 
     }
     queue.textContent = `Queue: ${(Array.isArray(state.queue) ? state.queue : []).join(', ') || 'empty'}`;
     const enabled = state.phase === 'playing';
-    raise.disabled = withdraw.disabled = answer.disabled = !enabled;
-    input.disabled = !enabled;
+    const me = Array.isArray(state.players) ? state.players.find(player => player.is_you) : null;
+    const position = me && Array.isArray(state.queue) ? state.queue.indexOf(me.username) : -1;
+    const serverTime = Date.parse(state.server_time);
+    const cooldownEnd = Date.parse(me?.cooldown_until);
+    const coolingDown = Number.isFinite(serverTime) && Number.isFinite(cooldownEnd) && cooldownEnd > serverTime;
+    raise.disabled = !enabled || !me || position !== -1 || coolingDown;
+    withdraw.disabled = !enabled || position === -1;
+    answer.disabled = !enabled || position !== 0;
+    input.disabled = !enabled || position !== 0;
+    if (coolingDown) queue.textContent += ` · Cooldown ${Math.ceil((cooldownEnd - serverTime) / 1000)}s`;
+    skip.disabled = !enabled;
+    next.hidden = !isHost || state.phase !== 'revealed';
+    end.hidden = !isHost || state.phase === 'ended';
   }
 
   async function refresh() {
@@ -59,6 +74,21 @@ export function mountMatchView(container, roomClient, matchId, { pollMs = 2000, 
   raise.addEventListener('click', () => act('raise'));
   withdraw.addEventListener('click', () => act('withdraw'));
   answer.addEventListener('click', () => act('answer', input.value));
+  skip.addEventListener('click', () => act('skip'));
+  next.addEventListener('click', async () => {
+    if (busy || disposed) return;
+    busy = true;
+    try { await roomClient.nextWord(matchId); } catch { if (!disposed) status.textContent = 'Unable to advance the match.'; }
+    finally { busy = false; }
+    await refresh();
+  });
+  end.addEventListener('click', async () => {
+    if (busy || disposed) return;
+    busy = true;
+    try { await roomClient.endMatch(matchId); } catch { if (!disposed) status.textContent = 'Unable to end the match.'; }
+    finally { busy = false; }
+    await refresh();
+  });
   const timer = schedule(refresh, pollMs);
   refresh();
   return () => { disposed = true; cancel(timer); };

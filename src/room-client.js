@@ -19,6 +19,8 @@ export function createRoomClient(supabase) {
     startMatch: (roomId, settings) => call('start_game_match', { room_id: roomId, settings }),
     getMatch: matchId => call('get_game_match', { match_id: matchId }),
     getRound: matchId => call('get_game_round', { match_id: matchId }),
+    roomMatch: roomId => call('get_room_match', { room_id: roomId }),
+    nextWord: matchId => call('next_game_word', { match_id: matchId }),
     endMatch: matchId => call('end_game_match', { match_id: matchId }),
     action: (matchId, expectedVersion, action, answer) => {
       if (!['raise', 'withdraw', 'answer', 'skip', 'end'].includes(action)) throw new TypeError('Invalid action');
