@@ -32,6 +32,34 @@ test('renders only the current server fragment and submits versioned actions', a
   } finally { globalThis.document = previous; }
 });
 
+test('countdown uses the server deadline rather than the device clock', async () => {
+  const previous = globalThis.document; globalThis.document = { createElement: () => new Element() };
+  try {
+    const root = new Element(); const scheduled = []; const cancelled = [];
+    const state = {phase:'countdown',version:0,server_time:'2026-01-01T00:00:00Z',countdown_until:'2026-01-01T00:00:03Z',players:[],queue:[]};
+    const dispose = mountMatchView(root,{getRound:async()=>state},'m',{schedule:(fn,ms)=>{scheduled.push({fn,ms});return scheduled.length;},cancel:id=>cancelled.push(id)});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.match(root.children[1].textContent,/Get ready · 3/);
+    assert.ok(scheduled.some(task=>task.ms===1000));
+    dispose(); assert.equal(cancelled.length,2);
+  } finally { globalThis.document = previous; }
+});
+
+test('device transfer is only requested after explicit confirmation', async () => {
+  const previous = globalThis.document; globalThis.document = { createElement: () => new Element() };
+  try {
+    const root = new Element(); let confirmed = false; let transferred = 0;
+    const client = {getRound:async()=>{throw Object.assign(new Error(),{code:'seat_in_use'});},transferSeat:async()=>{transferred++;},action:async()=>{}};
+    const dispose = mountMatchView(root,client,'m',{schedule:()=>1,cancel:()=>{},confirmTransfer:()=>confirmed});
+    await new Promise(resolve=>setImmediate(resolve));
+    const transfer = root.children[6];
+    assert.equal(transfer.hidden,false);
+    await transfer.listeners.click(); assert.equal(transferred,0);
+    confirmed=true; await transfer.listeners.click(); assert.equal(transferred,1);
+    dispose();
+  } finally { globalThis.document = previous; }
+});
+
 test('cooldown and queue position disable inappropriate actions', async () => {
   const previous = globalThis.document; globalThis.document = { createElement: () => new Element() };
   try {

@@ -9,6 +9,8 @@ export function mountWaitingRoom(container, supabase, { enableMatches = false, u
   let currentRoom = null;
   let disposeMatch = () => {};
   let activeMatchId = null;
+  let checkingRoom = false;
+  let rosterTicks = 0;
   const heading = document.createElement('h3');
   heading.textContent = 'Waiting room';
   const status = document.createElement('p');
@@ -53,7 +55,7 @@ export function mountWaitingRoom(container, supabase, { enableMatches = false, u
       for (const member of result.members) {
         if (!member || typeof member.username !== 'string') continue;
         const item = document.createElement('li');
-        item.textContent = `${member.username}${member.is_host ? ' (host)' : ''}`;
+        item.textContent = `${member.username}${member.is_host ? ' (host)' : ''}${member.is_online === false ? ' · offline' : ''}`;
         list.append(item);
       }
       details.append(list);
@@ -68,7 +70,10 @@ export function mountWaitingRoom(container, supabase, { enableMatches = false, u
       if (activeMatchId !== found.match_id) {
         disposeMatch(); matchArea.textContent = '';
         activeMatchId = found.match_id;
-        disposeMatch = mountMatchView(matchArea, rooms, found.match_id, { isHost: found.is_host });
+        disposeMatch = mountMatchView(matchArea, rooms, found.match_id, { isHost: found.is_host, onReturn: () => {
+          disposeMatch(); matchArea.textContent = ''; activeMatchId = null;
+          matchControls.hidden = false; matchStatus.textContent = 'Back in the waiting room.';
+        } });
       }
       matchStatus.textContent = 'Match joined.';
       matchControls.hidden = true;
@@ -102,20 +107,41 @@ export function mountWaitingRoom(container, supabase, { enableMatches = false, u
         if (result.host_id === userId) {
           const label = document.createElement('label'); label.textContent = 'Words per match'; label.htmlFor = 'match-words';
           const words = document.createElement('input'); words.id = 'match-words'; words.type = 'number'; words.min = '1'; words.max = '50'; words.value = '10';
+          const fields = [label, words];
+          function numberField(id, text, min, max, value) {
+            const fieldLabel = document.createElement('label'); fieldLabel.htmlFor = id; fieldLabel.textContent = text;
+            const field = document.createElement('input'); field.id = id; field.type = 'number'; field.min = String(min); field.max = String(max); field.value = String(value);
+            fields.push(fieldLabel, field); return field;
+          }
+          const level = numberField('match-level','Starting level (currently available: 2)',2,2,2);
+          const screens = numberField('match-screens','Screens per word',2,10,5);
+          const duration = numberField('match-duration','Seconds per screen',1,10,2);
+          const answerTime = numberField('match-answer-time','Seconds to answer',5,30,15);
+          const languageLabel = document.createElement('label'); languageLabel.htmlFor = 'match-language'; languageLabel.textContent = 'Language';
+          const language = document.createElement('select'); language.id = 'match-language';
+          for (const [value, name, enabled] of [['en','English',true],['es','Spanish',true],['hi','Hindi — unavailable',false],['ko','Korean — unavailable',false]]) {
+            const option = document.createElement('option'); option.value = value; option.textContent = name; option.disabled = !enabled; language.append(option);
+          }
+          language.value = 'en'; fields.push(languageLabel,language);
           const start = document.createElement('button'); start.className = 'btn pink full'; start.textContent = 'Start game';
           start.addEventListener('click', async () => {
-            const count = Number(words.value);
-            if (!Number.isInteger(count) || count < 1 || count > 50) { matchStatus.textContent = 'Choose between 1 and 50 words.'; return; }
+            const settings = {word_count:Number(words.value),level:Number(level.value),screen_count:Number(screens.value),screen_seconds:Number(duration.value),answer_seconds:Number(answerTime.value),language:language.value};
+            if (!Number.isInteger(settings.word_count) || settings.word_count < 1 || settings.word_count > 50 ||
+                settings.level !== 2 ||
+                !Number.isInteger(settings.screen_count) || settings.screen_count < 2 || settings.screen_count > 10 ||
+                !Number.isInteger(settings.screen_seconds) || settings.screen_seconds < 1 || settings.screen_seconds > 10 ||
+                !Number.isInteger(settings.answer_seconds) || settings.answer_seconds < 5 || settings.answer_seconds > 30 ||
+                !['en','es'].includes(settings.language)) { matchStatus.textContent = 'Check the match settings and try again.'; return; }
             start.disabled = true;
-            try { await rooms.startMatch(currentRoom.id, { word_count: count }); await discoverMatch(); }
+            try { await rooms.startMatch(currentRoom.id, settings); await discoverMatch(); }
             catch { matchStatus.textContent = 'Could not start the match. Check players and settings.'; }
             finally { if (!disposed) start.disabled = false; }
           });
-          matchControls.append(label, words, start);
+          matchControls.append(...fields, start);
         }
         try { await discoverMatch(); } catch { matchStatus.textContent = 'Could not check the current match.'; }
       }
-      status.textContent = Array.isArray(result.members) ? 'Room connected. Match gameplay is still in development.' : 'Room connected. Refresh to load the player list; match gameplay is still in development.';
+      status.textContent = Array.isArray(result.members) ? 'Room connected.' : 'Room connected. Refresh to load the player list.';
     } catch {
       if (!disposed) status.textContent = 'Could not connect to this room. Check the code and try again.';
     } finally {
@@ -132,14 +158,19 @@ export function mountWaitingRoom(container, supabase, { enableMatches = false, u
     catch { if (!disposed) status.textContent = 'Copy unavailable. Select the displayed room code instead.'; }
   });
   const timer = enableMatches ? schedule(async () => {
-    if (!currentRoom || pending || disposed || activeMatchId) return;
+    if (!currentRoom || pending || disposed || activeMatchId || checkingRoom) return;
+    checkingRoom = true;
     try {
-      const result = await rooms.view(currentRoom.id);
-      if (disposed || result?.id !== currentRoom?.id) return;
-      currentRoom = result;
-      showRoster(result);
+      if (++rosterTicks >= 7) {
+        rosterTicks = 0;
+        const result = await rooms.view(currentRoom.id);
+        if (disposed || result?.id !== currentRoom?.id) return;
+        currentRoom = result;
+        showRoster(result);
+      }
       await discoverMatch();
     } catch { if (!disposed) matchStatus.textContent = 'Connection interrupted. Retrying…'; }
-  }, 10000) : null;
+    finally { checkingRoom = false; }
+  }, 1500) : null;
   return () => { disposed = true; disposeMatch(); if (timer !== null) cancel(timer); };
 }

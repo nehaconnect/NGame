@@ -1,11 +1,15 @@
 /** Thin client for the authenticated multiplayer endpoint.
  * Authorization, clocks, game state and answer secrecy belong to the server.
  */
+export class RoomError extends Error {
+  constructor(code = 'unavailable') { super('Room request failed. Please try again.'); this.code = code; }
+}
 export function createRoomClient(supabase) {
   if (!supabase || typeof supabase.rpc !== 'function') throw new TypeError('Supabase client required');
   async function call(name, args) {
     const { data, error } = await supabase.rpc(name, args);
-    if (error || data?.error) throw new Error('Room request failed. Please try again.');
+    const safeCodes = new Set(['seat_in_use','seat_expired','stale','cooldown','queued','not_queued','expired','not_eligible']);
+    if (error || data?.error) throw new RoomError(safeCodes.has(data?.error) ? data.error : 'unavailable');
     return data;
   }
   return Object.freeze({
@@ -22,6 +26,7 @@ export function createRoomClient(supabase) {
     roomMatch: roomId => call('get_room_match', { room_id: roomId }),
     nextWord: matchId => call('next_game_word', { match_id: matchId }),
     endMatch: matchId => call('end_game_match', { match_id: matchId }),
+    transferSeat: matchId => call('transfer_game_seat', { match_id: matchId }),
     action: (matchId, expectedVersion, action, answer) => {
       if (!['raise', 'withdraw', 'answer', 'skip', 'end'].includes(action)) throw new TypeError('Invalid action');
       if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) throw new TypeError('Invalid version');
