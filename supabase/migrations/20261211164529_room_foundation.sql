@@ -37,7 +37,7 @@ create function public.create_game_room() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare actor uuid := auth.uid(); created ngame_private.rooms; tries integer := 0; attempt_count integer;
 begin
-  if actor is null then raise exception 'Authentication required' using errcode = '42501'; end if;
+  if actor is null or coalesce((auth.jwt()->>'is_anonymous')::boolean, false) then raise exception 'Authentication required' using errcode = '42501'; end if;
   insert into ngame_private.create_limits(user_id, window_started, attempts) values (actor, now(), 1)
   on conflict (user_id) do update set
     attempts = case when ngame_private.create_limits.window_started <= now() - interval '1 hour' then 1 else ngame_private.create_limits.attempts + 1 end,
@@ -61,7 +61,7 @@ create function public.join_game_room(room_code text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare actor uuid := auth.uid(); found_room ngame_private.rooms; member_count integer; attempt_count integer;
 begin
-  if actor is null then raise exception 'Authentication required' using errcode = '42501'; end if;
+  if actor is null or coalesce((auth.jwt()->>'is_anonymous')::boolean, false) then raise exception 'Authentication required' using errcode = '42501'; end if;
   -- Return errors rather than raising after counting: an exception would roll
   -- back the counter and silently defeat the limit.
   insert into ngame_private.join_limits(user_id, window_started, attempts) values (actor, now(), 1)
@@ -84,7 +84,7 @@ create function public.get_game_room(room_id uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare actor uuid := auth.uid(); result jsonb;
 begin
-  if actor is null or not exists (select 1 from ngame_private.room_members m where m.room_id = get_game_room.room_id and m.user_id = actor) then
+  if actor is null or coalesce((auth.jwt()->>'is_anonymous')::boolean, false) or not exists (select 1 from ngame_private.room_members m where m.room_id = get_game_room.room_id and m.user_id = actor) then
     raise exception 'Room unavailable' using errcode = '42501';
   end if;
   select jsonb_build_object('id', r.id, 'code', r.code, 'host_id', r.host_id,

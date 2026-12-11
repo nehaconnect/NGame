@@ -25,6 +25,14 @@ begin
   exception when insufficient_privilege then denied := true;
   end;
   if not denied then raise exception 'private room table is directly accessible'; end if;
+  denied := false;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', f.outsider::text, 'role', 'authenticated', 'is_anonymous', true)::text, true);
+  begin
+    perform public.create_game_room();
+  exception when insufficient_privilege then denied := true;
+  end;
+  if not denied then raise exception 'anonymous account created a multiplayer room'; end if;
+  perform set_config('request.jwt.claims', '{}', true);
   perform set_config('request.jwt.claim.sub', f.bob::text, true);
   if public.join_game_room(created->>'code')->>'id' <> created->>'id' then raise exception 'valid member could not join'; end if;
   if jsonb_array_length(public.get_game_room((created->>'id')::uuid)->'members') <> 2 then raise exception 'member list incorrect'; end if;

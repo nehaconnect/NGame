@@ -23,6 +23,8 @@ The room client names planned Supabase RPCs. A draft migration defines create, j
 
 Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the NGame project's URL and publishable key. Never put a Supabase secret or service-role key in these variables. Configure the local and deployed redirect URLs in Supabase Auth before testing confirmation or recovery emails.
 
+Google sign-in additionally requires the Google provider and its OAuth credentials to be configured in Supabase Auth, with the appropriate authorized redirect URIs. The entry point is present but provider setup, username selection and the full flow are not verified.
+
 ## Current data model
 
 The application now includes Supabase Auth client flows for account registration, sign-in, local sign-out, and password recovery, but they have not yet been verified end to end against a configured project. Private multiplayer rooms, realtime synchronization, server-authoritative scoring, database migrations, row-level security and admin MFA have not yet been implemented. The previous demo screens remain in the source but are not currently exposed.

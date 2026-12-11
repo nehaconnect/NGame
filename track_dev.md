@@ -19,6 +19,8 @@
 
 ## Production hardening audit
 
+- Added a Google OAuth entry point and preserved the password recovery screen through subsequent auth events. Provider setup, username onboarding and real browser authentication have not been verified.
+- The draft room functions now reject Supabase anonymous accounts as well as unauthenticated calls. The rolled-back authenticated-role SQL check passed, including an anonymous-account rejection; the migration remains unapplied.
 - Added a five-per-hour per-account room-creation limit to the draft backend. A rollback-only database trial passed the creation-limit check and a separate check running as the actual `authenticated` role: joining worked, nonmember room reads failed, and direct private-table reads were denied. The role test temporarily granted the functions only inside the rolled-back transaction. The draft is not installed; distributed abuse, concurrency, live authentication and full gameplay remain unverified.
 - Added create/join/refresh waiting-room controls connected to the Supabase client behind `VITE_ENABLE_ROOM_PREVIEW`, disabled by default. A simulated DOM test passed. The backend functions remain unapplied and disabled, so live room creation, actual players and gameplay have not been tested.
 - Ten unit tests and the build passed for this checkpoint; full-platform testing and production deployment remain pending.
