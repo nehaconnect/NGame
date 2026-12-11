@@ -16,11 +16,12 @@ test('room controls call the authenticated client and display errors safely', as
     const container = new Element('section');
     const calls = [];
     const dispose = mountWaitingRoom(container, { rpc: async (name, args) => { calls.push({ name, args }); return { data: { id: 'room', code: 'AB1234' }, error: null }; } });
-    const [, status, create, form, refresh, details] = container.children;
+    const [, status, create, form, refresh, copy, details] = container.children;
     await create.listeners.click();
     assert.equal(calls[0].name, 'create_game_room');
     assert.equal(details.textContent, 'Room AB1234');
     assert.equal(refresh.hidden, false);
+    assert.equal(copy.hidden, false);
     form.children[1].value = 'bad';
     await form.listeners.submit({ preventDefault() {} });
     assert.match(status.textContent, /Could not connect/);

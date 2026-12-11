@@ -19,6 +19,8 @@
 
 ## Production hardening audit
 
+- Local preview started with the configured NGame project and returned HTTP 200. Two real sign-ins and a shared room are awaiting account creation and email confirmation; no real-player match has been verified.
+- Added a copy-room-code control and kept the waiting room from being remounted on routine token refresh. Ten unit tests and the local production build passed; these do not replace browser and real-account tests.
 Older entries below are historical checkpoints; where they say the migration was unapplied or disabled, the latest installation entry supersedes them.
 - Database foundation installed on NGame Project (`qvvoazewtppnmtiksnzr`), migration `20261211173409`. Four tables exist in `ngame_private`, all with RLS enabled and no direct authenticated-user SELECT privilege. Create, join and read functions are callable by authenticated users but not anon. The dashboard public schema remains empty by design.
 - Previous migration attempts were rollback-only tests; the migration was never submitted for permanent application. Database permission checks confirmed postgres has CREATE privileges. Local configuration now enables the room UI against this project using its publishable key; no secret key is stored in the project files.

@@ -31,9 +31,13 @@ export function mountWaitingRoom(container, supabase) {
   refresh.className = 'btn ghost full';
   refresh.textContent = 'Refresh room';
   refresh.hidden = true;
+  const copy = document.createElement('button');
+  copy.className = 'btn ghost full';
+  copy.textContent = 'Copy room code';
+  copy.hidden = true;
   const details = document.createElement('div');
   form.append(label, input, join);
-  container.append(heading, status, create, form, refresh, details);
+  container.append(heading, status, create, form, refresh, copy, details);
 
   async function perform(operation) {
     if (pending || disposed) return;
@@ -47,6 +51,7 @@ export function mountWaitingRoom(container, supabase) {
       currentRoom = result;
       details.textContent = `Room ${result.code.toUpperCase()}${Array.isArray(result.members) ? ` · ${result.members.length} of 12 players` : ''}`;
       refresh.hidden = false;
+      copy.hidden = false;
       status.textContent = 'Room connected. Gameplay is not available yet.';
     } catch {
       if (!disposed) status.textContent = 'Could not connect to this room. Check the code and try again.';
@@ -58,5 +63,10 @@ export function mountWaitingRoom(container, supabase) {
   create.addEventListener('click', () => perform(() => rooms.create()));
   form.addEventListener('submit', event => { event.preventDefault(); perform(() => rooms.join(input.value)); });
   refresh.addEventListener('click', () => { if (currentRoom) perform(() => rooms.view(currentRoom.id)); });
+  copy.addEventListener('click', async () => {
+    if (!currentRoom || disposed) return;
+    try { await navigator.clipboard.writeText(currentRoom.code.toUpperCase()); if (!disposed) status.textContent = 'Room code copied.'; }
+    catch { if (!disposed) status.textContent = 'Copy unavailable. Select the displayed room code instead.'; }
+  });
   return () => { disposed = true; };
 }

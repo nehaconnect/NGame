@@ -71,6 +71,7 @@ async function submit(event) {
 
 if (client) {
   client.auth.onAuthStateChange((event, session) => {
+    if (event === 'TOKEN_REFRESHED' && user?.id === session?.user?.id) return;
     user = session?.user ?? null;
     if (event === 'PASSWORD_RECOVERY') mode = 'update';
     if (mode === 'update') user = null;
