@@ -19,6 +19,8 @@
 
 ## Production hardening audit
 
+- Added a server-intended match rules module connecting the fragment engine to turn queues, cooldowns, scoring and host-only actions. Four unit tests pass, including cross-room and non-member rejection, stale versions and preventing answers from appearing in active player views.
+- This is domain logic only: no authenticated server transport, atomic database persistence, timers, real room connections or end-to-end security tests exist yet. It is not deployed or exposed as multiplayer.
 - Added a standalone, deterministic-testable bitmap splitting engine: fragments never repeat filled cells and recombine exactly. Two automated tests passed, including malformed inputs. This engine is not yet connected to gameplay or the server.
 - Re-ran the production build successfully. No real multiplayer, cross-room security, or browser end-to-end tests have been completed yet.
 - Installed and pinned the Supabase JavaScript client. Replaced the fake login entry point with real registration, sign-in, local logout and password recovery flows; these require project configuration and end-to-end verification.

@@ -11,7 +11,7 @@ npm run dev
 
 Open the URL printed by Vite (usually `http://localhost:5173`). For a production-style check, run `npm run build` then `npm run preview`.
 
-Run `npm test` for the puzzle fragment unit tests. The puzzle engine is not yet connected to the running app or a trusted server.
+Run `npm test` for the puzzle and match-rule unit tests. The server-intended rules connect puzzle fragments to turn, cooldown and scoring logic, but are not connected to the running app, a trusted server or database. Their checks alone do not secure multiplayer.
 
 Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the NGame project's URL and publishable key. Never put a Supabase secret or service-role key in these variables. Configure the local and deployed redirect URLs in Supabase Auth before testing confirmation or recovery emails.
 
