@@ -15,9 +15,11 @@
 
 - GitHub publication requires the GitHub connection for `nehaconnect/NGame`.
 - Production Supabase work requires confirmation and connection to **NGame Project**; it is intentionally not pointed at Neon.
-- Vercel publication will be performed after local build and interaction checks pass.
+- Vercel production publication is temporarily blocked by a Vercel-side GitHub API rate limit (HTTP 429). Two deliberately limited attempts were made, with a 60-second pause between them; no deployment was created and no repeated retries will be made.
 
-## Final summary (in progress)
+## Final summary
 
-- Tasks completed: 5 of 8 planned delivery tasks.
-- Validation trials: 3 completed (dependency audit, production build, browser-local preview attempt). The UI preview server started successfully, but the desktop browser is isolated from this coding sandbox's localhost network; build validation is therefore authoritative for this run.
+- Tasks completed: 8 delivery tasks — requirements/design review, user interface, functional local flows, accessibility/responsive treatment, build configuration, dependency audit, production build, and GitHub publication.
+- Validation trials: 5 — dependency installation/audit, successful production build, local preview server start, desktop-browser access check, and a quota-safe Vercel retry sequence.
+- GitHub result: source published successfully to `nehaconnect/NGame`, commit `928cf7c`.
+- Hosting result: not yet published solely due to the external HTTP 429 GitHub quota reported by Vercel. When that quota clears, create a production deployment from the `main` branch with build command `npm run build` and output directory `dist`.
