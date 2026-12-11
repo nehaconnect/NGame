@@ -30,3 +30,18 @@ test('room controls call the authenticated client and display errors safely', as
     assert.equal(calls.length, 1);
   } finally { globalThis.document = previousDocument; }
 });
+
+test('refresh renders player names as text and marks the host', async () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = { createElement: tag => new Element(tag) };
+  try {
+    const container = new Element('section');
+    mountWaitingRoom(container, { rpc: async name => ({ data: name === 'get_game_room' ? { id: 'room', code: 'AB1234', members: [{ username: 'Alice', is_host: true }, { username: 'Bob', is_host: false }] } : { id: 'room', code: 'AB1234' }, error: null }) });
+    const [, , create, , refresh, , details] = container.children;
+    await create.listeners.click();
+    refresh.listeners.click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(details.children[0].children[0].textContent, 'Alice (host)');
+    assert.equal(details.children[0].children[1].textContent, 'Bob');
+  } finally { globalThis.document = previousDocument; }
+});

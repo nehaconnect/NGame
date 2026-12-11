@@ -50,6 +50,16 @@ export function mountWaitingRoom(container, supabase) {
       if (!result || typeof result.id !== 'string' || typeof result.code !== 'string') throw new Error('Invalid room response');
       currentRoom = result;
       details.textContent = `Room ${result.code.toUpperCase()}${Array.isArray(result.members) ? ` · ${result.members.length} of 12 players` : ''}`;
+      if (Array.isArray(result.members)) {
+        const list = document.createElement('ul');
+        for (const member of result.members) {
+          if (!member || typeof member.username !== 'string') continue;
+          const item = document.createElement('li');
+          item.textContent = `${member.username}${member.is_host ? ' (host)' : ''}`;
+          list.append(item);
+        }
+        details.append(list);
+      }
       refresh.hidden = false;
       copy.hidden = false;
       status.textContent = 'Room connected. Gameplay is not available yet.';
