@@ -5,7 +5,7 @@ export function createRoomClient(supabase) {
   if (!supabase || typeof supabase.rpc !== 'function') throw new TypeError('Supabase client required');
   async function call(name, args) {
     const { data, error } = await supabase.rpc(name, args);
-    if (error) throw new Error('Room request failed. Please try again.');
+    if (error || data?.error) throw new Error('Room request failed. Please try again.');
     return data;
   }
   return Object.freeze({

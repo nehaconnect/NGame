@@ -19,6 +19,7 @@
 
 ## Production hardening audit
 
+- Draft room SQL now retries room-code collisions and applies a per-account limit of ten join attempts per minute. A rolled-back database test verified that rejected attempts increment the limit and the eleventh is denied. This does not stop distributed/account-creation abuse; broader rate limits, cleanup, concurrency tests and production review remain necessary. The migration remains unapplied and disabled.
 - Incorporated the owner's new confirmed rules and notification override in `docs/PRODUCT_SPEC.md`, `docs/GAME_RULES.md` and `docs/TEST_PLAN.md`. No email notification provider or preference was found; Supabase authentication email flows are retained. Google login and browser push remain unimplemented/unverified.
 - Updated isolated match logic to allow negative scores and twelve players, and extended the puzzle splitter with optional overlap. These changes are foundations, not connected live gameplay.
 - Verification: 8 unit tests passed and the production build succeeded. The updated room SQL and its three-user membership check ran in a rolled-back transaction. The six-character draft room codes need effective rate limiting and collision handling before the operations can be enabled; no migration was applied.

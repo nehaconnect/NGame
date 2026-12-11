@@ -13,7 +13,7 @@ Open the URL printed by Vite (usually `http://localhost:5173`). For a production
 
 Run `npm test` for the puzzle and match-rule unit tests. The server-intended rules connect puzzle fragments to turn, cooldown and scoring logic, but are not connected to the running app, a trusted server or database. Their checks alone do not secure multiplayer.
 
-The room client names planned Supabase RPCs. A draft migration defines create, join and read operations, but has not been installed and deliberately grants no access. Game actions, rate limiting and cross-user security tests remain outstanding. Do not expose this client in the player UI until those are complete.
+The room client names planned Supabase RPCs. A draft migration defines create, join and read operations, but has not been installed and deliberately grants no access. It includes a per-account join-attempt limit; distributed abuse protection, game actions and live cross-user security tests remain outstanding. Do not expose this client in the player UI until those are complete.
 
 `test/room-foundation.sql` contains a database integration check intended to run after the draft migration inside a transaction that is rolled back. It uses simulated user IDs; it does not verify real authentication or replace end-to-end security tests.
 

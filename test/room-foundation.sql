@@ -22,6 +22,12 @@ begin
   joined := public.join_game_room(room->>'code');
   if joined->>'id' <> room->>'id' then raise exception 'joined wrong room'; end if;
   if jsonb_array_length(public.get_game_room((room->>'id')::uuid)->'members') <> 2 then raise exception 'membership incorrect'; end if;
+  perform set_config('request.jwt.claim.sub', outsider::text, true);
+  for attempt in 1..10 loop
+    if public.join_game_room('NOPE00')->>'error' <> 'unavailable' then raise exception 'invalid code accepted'; end if;
+  end loop;
+  if public.join_game_room(room->>'code')->>'error' <> 'unavailable' then raise exception 'rate limit bypassed'; end if;
+  if (select attempts from ngame_private.join_limits where user_id = outsider) <> 11 then raise exception 'attempt count did not persist'; end if;
   if has_function_privilege('anon', 'public.create_game_room()', 'execute') or has_function_privilege('authenticated', 'public.create_game_room()', 'execute') then
     raise exception 'draft function should not be callable';
   end if;

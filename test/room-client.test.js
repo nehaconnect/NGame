@@ -17,4 +17,6 @@ test('invalid input and server errors fail safely', async () => {
   assert.throws(() => client.join('short'), /Invalid room code/);
   assert.throws(() => client.action('room', -1, 'raise'), /Invalid version/);
   await assert.rejects(client.create(), error => error.message === 'Room request failed. Please try again.');
+  const rejected = createRoomClient({ rpc: async () => ({ data: { error: 'unavailable' }, error: null }) });
+  await assert.rejects(rejected.join('ABC123'), /Room request failed/);
 });
