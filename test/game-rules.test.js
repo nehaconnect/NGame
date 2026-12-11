@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMatch, act, playerView } from '../src/game-rules.js';
+import { createMatch, act, playerView, expireAnswer } from '../src/game-rules.js';
 
 const setup = () => createMatch({ roomId: 'room1', hostId: 'alice', players: ['alice', 'bob'], word: 'CAT', bitmap: [[true,true,true],[true,true,true]], fragments: 3, random: () => 0.4 });
 const action = (state, actorId, type, options = {}) => act(state, { roomId:'room1', actorId, type, now:1000, expectedVersion:state.version, ...options });
@@ -14,6 +14,22 @@ test('isolates rooms, members, host powers and optimistic versions', () => {
   assert.throws(() => playerView(state, 'mallory', 0), /Forbidden/);
   assert.equal(playerView(state, 'alice', 0).answer, null);
   assert.equal('fragments' in playerView(state, 'alice', 0), false);
+});
+
+test('server deadlines expire turns without point deduction and withdrawal advances queue', () => {
+  let state = setup();
+  state = action(state, 'bob', 'raise');
+  state = action(state, 'alice', 'raise');
+  assert.equal(state.answerDeadline, 16000);
+  assert.throws(() => action(state, 'bob', 'answer', { answer: 'CAT', now: 16000 }), /deadline/);
+  state = expireAnswer(state, 16000);
+  assert.equal(state.scores.bob, 0);
+  assert.equal(state.cooldowns.bob, 46000);
+  assert.equal(state.queue[0], 'alice');
+  assert.equal(state.answerDeadline, 31000);
+  state = action(state, 'alice', 'withdraw', { now: 16001 });
+  assert.equal(state.answerDeadline, null);
+  assert.equal(state.scores.alice, 0);
 });
 
 test('orders turns, applies cooldown, then scores and reveals once', () => {

@@ -19,6 +19,7 @@
 
 ## Production hardening audit
 
+- Added isolated match-rule support for 5–30 second answer timers, withdrawal, and expiry with a 30-second cooldown and no score deduction. Nine unit tests and the build passed. This logic is not wired to a scheduler, database transaction, authenticated transport or player interface; real multiplayer and deadline enforcement remain unverified.
 - Draft room SQL now retries room-code collisions and applies a per-account limit of ten join attempts per minute. A rolled-back database test verified that rejected attempts increment the limit and the eleventh is denied. This does not stop distributed/account-creation abuse; broader rate limits, cleanup, concurrency tests and production review remain necessary. The migration remains unapplied and disabled.
 - Incorporated the owner's new confirmed rules and notification override in `docs/PRODUCT_SPEC.md`, `docs/GAME_RULES.md` and `docs/TEST_PLAN.md`. No email notification provider or preference was found; Supabase authentication email flows are retained. Google login and browser push remain unimplemented/unverified.
 - Updated isolated match logic to allow negative scores and twelve players, and extended the puzzle splitter with optional overlap. These changes are foundations, not connected live gameplay.
