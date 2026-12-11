@@ -9,7 +9,7 @@ test('room calls use the authenticated Supabase client without caller-supplied i
   await client.action('room-id', 7, 'answer', 'cat');
   await client.startMatch('room-id', { word_count: 10 });
   assert.deepEqual(calls[0], { name: 'join_game_room', args: { room_code: 'ABC234' } });
-  assert.deepEqual(calls[1], { name: 'game_action', args: { room_id: 'room-id', expected_version: 7, action_type: 'answer', submitted_answer: 'cat' } });
+  assert.deepEqual(calls[1], { name: 'game_action', args: { match_id: 'room-id', expected_version: 7, action_type: 'answer', submitted_answer: 'cat' } });
   assert.equal('actorId' in calls[1].args, false);
   assert.deepEqual(calls[2], { name: 'start_game_match', args: { room_id: 'room-id', settings: { word_count: 10 } } });
 });

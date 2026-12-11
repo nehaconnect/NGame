@@ -18,12 +18,13 @@ export function createRoomClient(supabase) {
     view: roomId => call('get_game_room', { room_id: roomId }),
     startMatch: (roomId, settings) => call('start_game_match', { room_id: roomId, settings }),
     getMatch: matchId => call('get_game_match', { match_id: matchId }),
+    getRound: matchId => call('get_game_round', { match_id: matchId }),
     endMatch: matchId => call('end_game_match', { match_id: matchId }),
-    action: (roomId, expectedVersion, action, answer) => {
+    action: (matchId, expectedVersion, action, answer) => {
       if (!['raise', 'withdraw', 'answer', 'skip', 'end'].includes(action)) throw new TypeError('Invalid action');
       if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) throw new TypeError('Invalid version');
       if (action === 'answer' && (typeof answer !== 'string' || answer.length > 100)) throw new TypeError('Invalid answer');
-      return call('game_action', { room_id: roomId, expected_version: expectedVersion, action_type: action, submitted_answer: action === 'answer' ? answer : null });
+      return call('game_action', { match_id: matchId, expected_version: expectedVersion, action_type: action, submitted_answer: action === 'answer' ? answer : null });
     }
   });
 }
