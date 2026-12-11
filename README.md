@@ -15,7 +15,7 @@ Run `npm test` for the puzzle and match-rule unit tests. The server-intended rul
 
 Answer-timeout transitions must be computed with trusted server time and persisted atomically, including when a triggering action is rejected. No such scheduler or persistence has yet been installed.
 
-The room client names planned Supabase RPCs. A draft migration defines create, join and read operations, but has not been installed and deliberately grants no access. It includes a per-account join-attempt limit; distributed abuse protection, game actions and live cross-user security tests remain outstanding. Do not expose this client in the player UI until those are complete.
+The room client names planned Supabase RPCs. A draft migration defines create, join and read operations, but has not been installed and deliberately grants no access. The waiting-room UI is connected behind the disabled-by-default `VITE_ENABLE_ROOM_PREVIEW` flag; leave it disabled outside an isolated test environment. Distributed abuse protection, game actions and live cross-user security tests remain outstanding.
 
 `test/room-foundation.sql` contains a database integration check intended to run after the draft migration inside a transaction that is rolled back. It uses simulated user IDs; it does not verify real authentication or replace end-to-end security tests.
 
