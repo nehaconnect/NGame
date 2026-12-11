@@ -11,6 +11,14 @@ test('five non-overlapping fragments exactly reconstruct the original', () => {
     assert.equal(fragments.filter(fragment => fragment[y][x]).length, Number(bitmap[y][x]));
 });
 
+test('overlap stays inside the original bitmap and preserves its union', () => {
+  const bitmap = [[true, false, true], [true, true, true]];
+  const fragments = splitBitmap(bitmap, 3, () => 0.3, true);
+  assert.deepEqual(combineFragments(fragments), bitmap);
+  assert.ok(fragments.every(f => f.flat().some(Boolean)));
+  assert.ok(bitmap.flat().some((filled, index) => filled && fragments.filter(f => f.flat()[index]).length > 1));
+});
+
 test('rejects invalid inputs and impossible fragment counts', () => {
   assert.throws(() => splitBitmap([], 1), TypeError);
   assert.throws(() => splitBitmap([[true], [true, false]], 1), TypeError);

@@ -3,7 +3,7 @@ import { splitBitmap } from './puzzle.js';
 // Server-only domain logic. Do not import this module into a browser bundle:
 // the state contains the answer and all fragments.
 export function createMatch({ roomId, hostId, players, word, bitmap, fragments = 5, random = Math.random }) {
-  if (!roomId || !hostId || !Array.isArray(players) || players.length < 1 || players.length > 8 || new Set(players).size !== players.length || !players.includes(hostId)) throw new Error('Invalid players or host');
+  if (!roomId || !hostId || !Array.isArray(players) || players.length < 1 || players.length > 12 || new Set(players).size !== players.length || !players.includes(hostId)) throw new Error('Invalid players or host');
   if (typeof word !== 'string' || !/^[A-Z]{2,10}$/.test(word)) throw new Error('Unsupported word');
   return { roomId, hostId, players: [...players], word, fragments: splitBitmap(bitmap, fragments, random), phase: 'playing', queue: [], scores: Object.fromEntries(players.map(id => [id, 0])), cooldowns: {}, version: 0 };
 }
@@ -20,7 +20,7 @@ export function act(match, { roomId, actorId, type, answer, now, expectedVersion
     if (next.phase !== 'playing' || next.queue[0] !== actorId || typeof answer !== 'string' || answer.length > 100) throw new Error('Not your turn');
     next.queue.shift();
     if (answer.trim().toUpperCase() === next.word) { next.scores[actorId] += next.word.length; next.phase = 'revealed'; next.queue = []; }
-    else { next.scores[actorId] = Math.max(0, next.scores[actorId] - 1); next.cooldowns[actorId] = now + 30000; }
+    else { next.scores[actorId] -= 1; next.cooldowns[actorId] = now + 30000; }
   } else if (type === 'skip') {
     if (next.hostId !== actorId || next.phase !== 'playing') throw new Error('Forbidden');
     next.phase = 'revealed'; next.queue = [];

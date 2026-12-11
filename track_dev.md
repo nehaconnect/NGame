@@ -19,6 +19,9 @@
 
 ## Production hardening audit
 
+- Incorporated the owner's new confirmed rules and notification override in `docs/PRODUCT_SPEC.md`, `docs/GAME_RULES.md` and `docs/TEST_PLAN.md`. No email notification provider or preference was found; Supabase authentication email flows are retained. Google login and browser push remain unimplemented/unverified.
+- Updated isolated match logic to allow negative scores and twelve players, and extended the puzzle splitter with optional overlap. These changes are foundations, not connected live gameplay.
+- Verification: 8 unit tests passed and the production build succeeded. The updated room SQL and its three-user membership check ran in a rolled-back transaction. The six-character draft room codes need effective rate limiting and collision handling before the operations can be enabled; no migration was applied.
 - Added a transactional database integration check with three simulated users: room creation, joining, nonmember denial and disabled function grants passed. The transaction was rolled back, leaving no test users or room data. This does not test live sessions, rate limits, concurrency or gameplay.
 - Created a draft versioned SQL migration for private room and membership tables, with authenticated create/join/read functions and a capacity lock. It was executed inside a rolled-back transaction to check SQL syntax; it has not been installed in the project.
 - Function grants remain disabled. Rate limiting, membership and cross-user integration tests, live game actions, and the player interface must be completed before enabling the room operations. Six existing unit tests and the build passed; they do not verify the migration's authorization behavior.

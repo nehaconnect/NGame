@@ -5,9 +5,9 @@ import { createRoomClient } from '../src/room-client.js';
 test('room calls use the authenticated Supabase client without caller-supplied identities', async () => {
   const calls = [];
   const client = createRoomClient({ rpc: async (name, args) => { calls.push({ name, args }); return { data: { ok: true }, error: null }; } });
-  await client.join(' abcdef0123456789abcdef0123456789 ');
+  await client.join(' abc234 ');
   await client.action('room-id', 7, 'answer', 'cat');
-  assert.deepEqual(calls[0], { name: 'join_game_room', args: { room_code: 'ABCDEF0123456789ABCDEF0123456789' } });
+  assert.deepEqual(calls[0], { name: 'join_game_room', args: { room_code: 'ABC234' } });
   assert.deepEqual(calls[1], { name: 'game_action', args: { room_id: 'room-id', expected_version: 7, action_type: 'answer', submitted_answer: 'cat' } });
   assert.equal('actorId' in calls[1].args, false);
 });

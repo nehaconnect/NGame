@@ -5,7 +5,7 @@ revoke all on schema ngame_private from public, anon, authenticated;
 
 create table ngame_private.rooms (
   id uuid primary key default gen_random_uuid(),
-  code text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  code text not null unique default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6)),
   host_id uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default (now() + interval '24 hours')
@@ -36,10 +36,10 @@ language plpgsql security definer set search_path = '' as $$
 declare actor uuid := auth.uid(); found_room ngame_private.rooms; member_count integer;
 begin
   if actor is null then raise exception 'Authentication required' using errcode = '42501'; end if;
-  select * into found_room from ngame_private.rooms where code = lower(trim(room_code)) and expires_at > now() for update;
+  select * into found_room from ngame_private.rooms where code = upper(trim(room_code)) and expires_at > now() for update;
   if not found then raise exception 'Room unavailable'; end if;
   select count(*) into member_count from ngame_private.room_members where room_id = found_room.id;
-  if member_count >= 8 and not exists (select 1 from ngame_private.room_members where room_id = found_room.id and user_id = actor) then
+  if member_count >= 12 and not exists (select 1 from ngame_private.room_members where room_id = found_room.id and user_id = actor) then
     raise exception 'Room unavailable';
   end if;
   insert into ngame_private.room_members(room_id, user_id) values (found_room.id, actor) on conflict do nothing;

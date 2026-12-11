@@ -1,0 +1,14 @@
+# Confirmed NGame rules
+
+These are product requirements, not a claim that the current app implements them.
+
+- Solo play is available to guests and registered users; multiplayer requires an account. Guest results never transfer to registered lifetime scores.
+- Rooms permit 12 players including the host; at least two eligible players are needed for multiplayer. Codes contain six random alphanumeric characters; room membership and capacity are enforced server-side.
+- Defaults: 10 words, starting level 2, five screens, two seconds per screen, three-minute unsolved-word timeout, 15-second answer timer, and automatic progression every seven completed words. Limits: 1–50 words, 2–10 screens (subject to available cells), 1–10 seconds per screen, answer timer 5–30 seconds, and unsolved timeout 30 seconds–10 minutes or disabled. Overall match limit is two hours; reaching it ends the match as completed.
+- Correct answers earn the word level in points. Incorrect answers, including empty submissions, deduct one point and impose a 30-second cooldown; negative scores are allowed. Answer timeout imposes cooldown without a deduction. Skips do not change points. Matching normalizes Unicode, case where applicable and surrounding whitespace while preserving meaningful accents and writing-system distinctions.
+- The server orders hand raises, enforces eligibility and answer deadlines, and prevents duplicate scores. Players may withdraw a raised hand without penalty. The host follows the same rules and cannot see secret answers.
+- Fragment overlap is disabled by default and may be enabled by the host. Without overlap each filled cell appears in exactly one fragment; with overlap, fragments may share only cells in the original mask. Every fragment has content and their union exactly recreates the original. The same sequence cycles for a word.
+- A level or language change takes effect on the next word. A manual level change resets the automatic progression counter. Support automatic progression every 5, 7, 10, a custom number, or manual control, and a one-word screen-count override.
+- Only players tied for first participate in a tie-breaker; the first eligible correct answer wins. Use the level of the last completed word and do not change original match scores. The behavior for skips, repeated ties and a tie-breaker interrupted by the overall match limit still requires a defined fair procedure.
+- A disconnected player retains their active seat for 60 seconds. After that they lose the seat but keep their partial score in the match results. Host transfer, device transfer and the answering player's continuing deadline follow the approved full brief.
+- Completed solo and multiplayer lifetime scores remain separate. Early-ended matches remain in private history but do not contribute to lifetime scores.

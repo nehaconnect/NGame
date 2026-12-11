@@ -22,9 +22,20 @@ test('orders turns, applies cooldown, then scores and reveals once', () => {
   state = action(state, 'alice', 'raise');
   assert.throws(() => action(state, 'alice', 'answer', { answer:'CAT' }), /turn/);
   state = action(state, 'bob', 'answer', { answer:'DOG' });
+  assert.equal(state.scores.bob, -1);
   assert.throws(() => action(state, 'bob', 'raise'), /eligible/);
   state = action(state, 'alice', 'answer', { answer:'cat' });
   assert.equal(state.scores.alice, 3);
   assert.equal(playerView(state, 'bob', 0).answer, 'CAT');
   assert.throws(() => action(state, 'alice', 'answer', { answer:'CAT' }), /turn/);
+});
+
+test('empty answers are incorrect and player capacity is twelve', () => {
+  let state = setup();
+  state = action(state, 'bob', 'raise');
+  state = action(state, 'bob', 'answer', { answer: '' });
+  assert.equal(state.scores.bob, -1);
+  const players = Array.from({ length: 12 }, (_, i) => `player${i}`);
+  assert.doesNotThrow(() => createMatch({ roomId:'r', hostId:players[0], players, word:'CAT', bitmap:[[true,true,true]], fragments:2 }));
+  assert.throws(() => createMatch({ roomId:'r', hostId:players[0], players:[...players,'extra'], word:'CAT', bitmap:[[true,true,true]], fragments:2 }));
 });

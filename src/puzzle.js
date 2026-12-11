@@ -2,7 +2,7 @@
  * The caller supplies randomness; production must generate the bitmap and
  * seed on the trusted server and send only the current fragment to players.
  */
-export function splitBitmap(bitmap, count, random = Math.random) {
+export function splitBitmap(bitmap, count, random = Math.random, overlap = false) {
   if (!Array.isArray(bitmap) || !bitmap.length || !Array.isArray(bitmap[0]) || !bitmap[0].length)
     throw new TypeError('A non-empty rectangular bitmap is required');
   const width = bitmap[0].length;
@@ -20,6 +20,9 @@ export function splitBitmap(bitmap, count, random = Math.random) {
   }
   const fragments = Array.from({ length: count }, () => bitmap.map(row => row.map(() => false)));
   filled.forEach(([y, x], index) => { fragments[index % count][y][x] = true; });
+  if (overlap && count > 1) {
+    filled.forEach(([y, x], index) => { fragments[(index + 1) % count][y][x] = true; });
+  }
   return fragments;
 }
 
