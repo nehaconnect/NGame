@@ -2,6 +2,7 @@
 
 ## Current checkpoint — local game not yet playable
 
+- Drafted session-bound seat ownership, explicit seat transfer, old-device action/host-control rejection, and preserving a player's score after a 60-second seat expiry. A rollback-only database test passed with two simulated sessions. This migration remains **unapplied and ungranted**: host transfer, unattended cleanup, enforcing timeouts and production security review are still required before gameplay can be enabled.
 - Installed Supabase migration `20261211183700_match_start` in NGame Project. It adds private match, seat, round, queue and word-asset tables; all gameplay RPC execution remains revoked for both anonymous and authenticated users. Existing room and account records were preserved. No Vercel project was found in the connected team and no deployment was made.
 - Added 12 English and 12 Spanish level-two authored sample words directly to the private word-asset table. These are unreviewed development data, not complete or production-ready language coverage; Hindi, Korean and other levels are not yet populated or correctly rendered. See `docs/WORD_ASSETS.md`.
 - Added a server-only Latin bitmap generator; draft database word selection and fragment splitting; match discovery, scoring, queue, completion and tie-breaker operations; and a match interface behind the disabled `VITE_ENABLE_MATCH_PREVIEW` flag.
