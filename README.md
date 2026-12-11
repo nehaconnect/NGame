@@ -15,7 +15,7 @@ Run `npm test` for the puzzle and match-rule unit tests. The server-intended rul
 
 Answer-timeout transitions must be computed with trusted server time and persisted atomically, including when a triggering action is rejected. No such scheduler or persistence has yet been installed.
 
-The room client names planned Supabase RPCs. A draft migration defines create, join and read operations, but has not been installed and deliberately grants no access. The waiting-room UI is connected behind the disabled-by-default `VITE_ENABLE_ROOM_PREVIEW` flag; leave it disabled outside an isolated test environment. Distributed abuse protection, game actions and live cross-user security tests remain outstanding.
+The NGame Supabase project has the room foundation migration installed (version `20261211173409`). Room data lives in the `ngame_private` schema, not `public`. Authenticated users may call the room create, join and read functions, while direct access to the private tables is denied. The waiting-room UI is connected behind `VITE_ENABLE_ROOM_PREVIEW`; use it only for controlled testing. Distributed abuse protection, game actions and live cross-user security tests remain outstanding.
 
 `test/room-foundation.sql` contains a database integration check intended to run after the draft migration inside a transaction that is rolled back. It uses simulated user IDs; it does not verify real authentication or replace end-to-end security tests.
 
@@ -27,7 +27,7 @@ Google sign-in additionally requires the Google provider and its OAuth credentia
 
 ## Current data model
 
-The application now includes Supabase Auth client flows for account registration, sign-in, local sign-out, and password recovery, but they have not yet been verified end to end against a configured project. Private multiplayer rooms, realtime synchronization, server-authoritative scoring, database migrations, row-level security and admin MFA have not yet been implemented. The previous demo screens remain in the source but are not currently exposed.
+The application includes Supabase Auth client flows and a private room foundation, but neither has been verified end to end with real users. Realtime synchronization, server-authoritative gameplay and scoring, and admin MFA have not yet been implemented. The previous demo screens remain in the source but are not currently exposed.
 
 ## Deploy
 

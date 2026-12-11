@@ -1,5 +1,5 @@
--- Room storage is not exposed through the Data API. These functions are a
--- first implementation and must pass integration/security review before use.
+-- Room storage is not exposed through the Data API. Room operations are
+-- authenticated; game actions and production hardening remain incomplete.
 create schema if not exists ngame_private;
 revoke all on schema ngame_private from public, anon, authenticated;
 
@@ -97,4 +97,6 @@ end $$;
 revoke all on function public.create_game_room() from public, anon, authenticated;
 revoke all on function public.join_game_room(text) from public, anon, authenticated;
 revoke all on function public.get_game_room(uuid) from public, anon, authenticated;
--- Grants intentionally omitted until integration and security tests are complete.
+grant execute on function public.create_game_room() to authenticated;
+grant execute on function public.join_game_room(text) to authenticated;
+grant execute on function public.get_game_room(uuid) to authenticated;

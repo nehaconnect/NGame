@@ -32,7 +32,7 @@ begin
   end loop;
   if public.join_game_room(room->>'code')->>'error' <> 'unavailable' then raise exception 'rate limit bypassed'; end if;
   if (select attempts from ngame_private.join_limits where user_id = outsider) <> 11 then raise exception 'attempt count did not persist'; end if;
-  if has_function_privilege('anon', 'public.create_game_room()', 'execute') or has_function_privilege('authenticated', 'public.create_game_room()', 'execute') then
-    raise exception 'draft function should not be callable';
+  if has_function_privilege('anon', 'public.create_game_room()', 'execute') or not has_function_privilege('authenticated', 'public.create_game_room()', 'execute') then
+    raise exception 'incorrect function grants';
   end if;
 end $$;
