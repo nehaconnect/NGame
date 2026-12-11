@@ -19,12 +19,14 @@
 
 ## Production hardening audit
 
+- Added a standalone, deterministic-testable bitmap splitting engine: fragments never repeat filled cells and recombine exactly. Two automated tests passed, including malformed inputs. This engine is not yet connected to gameplay or the server.
+- Re-ran the production build successfully. No real multiplayer, cross-room security, or browser end-to-end tests have been completed yet.
 - Installed and pinned the Supabase JavaScript client. Replaced the fake login entry point with real registration, sign-in, local logout and password recovery flows; these require project configuration and end-to-end verification.
 - Removed access to the simulated room, score and admin screens from the active application while the real backend is under construction.
 - Production build passed after the authentication changes. The separate dependency audit could not reach npm from the sandbox; the installation audit reported zero vulnerabilities.
 
 - Confirmed the named NGame Supabase project is active and its public database has no tables. No database changes were made during this inspection.
-- The current login accepts any input and creates no account. It must be replaced with Supabase Auth, password recovery, verified sessions, and real sign-out.
+- The original demo login accepted any input; the active entry point now uses Supabase Auth client flows, which still need project configuration and end-to-end verification.
 - Room membership, host privileges, game state, scoring, invitations and admin access must be enforced server-side. Browser controls and hidden buttons are not security boundaries.
 - Before release, test unauthorized access between users and rooms, session expiry and logout, administrator restrictions, concurrent actions, reconnects, accessibility and phone layouts. Record the outcomes here.
 - The existing README incorrectly described browser-local storage; it has been corrected to say the demo data is in memory.
