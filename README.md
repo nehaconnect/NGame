@@ -1,6 +1,6 @@
 # NGame
 
-NGame is a responsive social word-game prototype featuring a playable Mix & Match game, game rooms, local player profiles, invitations, history and a restricted demo admin view.
+NGame is an unfinished interface prototype. Its accounts, rooms, invitations, scores and admin screen are simulated; do not use it for real accounts or multiplayer.
 
 ## Run locally
 
@@ -11,10 +11,12 @@ npm run dev
 
 Open the URL printed by Vite (usually `http://localhost:5173`). For a production-style check, run `npm run build` then `npm run preview`.
 
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the NGame project's URL and publishable key. Never put a Supabase secret or service-role key in these variables. Configure the local and deployed redirect URLs in Supabase Auth before testing confirmation or recovery emails.
+
 ## Current data model
 
-This initial release keeps demo data in the browser's local storage, so every button is usable without a backend or secrets. Production authentication, private multiplayer rooms, realtime synchronization, server-authoritative scoring, database migrations, RLS and admin MFA remain deliberately unconnected until the specified Supabase project is verified and connected.
+The application now includes Supabase Auth client flows for account registration, sign-in, local sign-out, and password recovery, but they have not yet been verified end to end against a configured project. Private multiplayer rooms, realtime synchronization, server-authoritative scoring, database migrations, row-level security and admin MFA have not yet been implemented. The previous demo screens remain in the source but are not currently exposed.
 
 ## Deploy
 
-This is a static Vite application. Build with `npm run build` and deploy the resulting `dist` directory. A `vercel.json` is included for Vercel.
+This is currently a static Vite prototype. Do not deploy it as a production platform until the backend, authorization, security and end-to-end tests are complete.

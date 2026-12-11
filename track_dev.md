@@ -13,13 +13,25 @@
 
 ## Pending external connections
 
-- GitHub publication requires the GitHub connection for `nehaconnect/NGame`.
-- Production Supabase work requires confirmation and connection to **NGame Project**; it is intentionally not pointed at Neon.
+- GitHub publication is connected to `nehaconnect/NGame`.
+- The active Supabase project **NGame Project** was identified and its public schema is empty. Production accounts, private rooms, multiplayer and security still need implementation and testing.
 - Vercel production publication is temporarily blocked by a Vercel-side GitHub API rate limit (HTTP 429). Two deliberately limited attempts were made, with a 60-second pause between them; no deployment was created and no repeated retries will be made.
+
+## Production hardening audit
+
+- Installed and pinned the Supabase JavaScript client. Replaced the fake login entry point with real registration, sign-in, local logout and password recovery flows; these require project configuration and end-to-end verification.
+- Removed access to the simulated room, score and admin screens from the active application while the real backend is under construction.
+- Production build passed after the authentication changes. The separate dependency audit could not reach npm from the sandbox; the installation audit reported zero vulnerabilities.
+
+- Confirmed the named NGame Supabase project is active and its public database has no tables. No database changes were made during this inspection.
+- The current login accepts any input and creates no account. It must be replaced with Supabase Auth, password recovery, verified sessions, and real sign-out.
+- Room membership, host privileges, game state, scoring, invitations and admin access must be enforced server-side. Browser controls and hidden buttons are not security boundaries.
+- Before release, test unauthorized access between users and rooms, session expiry and logout, administrator restrictions, concurrent actions, reconnects, accessibility and phone layouts. Record the outcomes here.
+- The existing README incorrectly described browser-local storage; it has been corrected to say the demo data is in memory.
 
 ## Final summary
 
-- Tasks completed: 8 delivery tasks — requirements/design review, user interface, functional local flows, accessibility/responsive treatment, build configuration, dependency audit, production build, and GitHub publication.
+- Prototype work completed: interface, build setup and initial GitHub publication. The requested platform is not complete: the displayed players, rooms and account actions are demonstrations, and game logic does not yet implement the specified fragment puzzle.
 - Validation trials: 5 — dependency installation/audit, successful production build, local preview server start, desktop-browser access check, and a quota-safe Vercel retry sequence.
 - GitHub result: source published successfully to `nehaconnect/NGame`, commit `928cf7c`.
-- Hosting result: not yet published solely due to the external HTTP 429 GitHub quota reported by Vercel. When that quota clears, create a production deployment from the `main` branch with build command `npm run build` and output directory `dist`.
+- Hosting result: no deployment has been created. Vercel reported HTTP 429. Complete and test the platform before production deployment.
