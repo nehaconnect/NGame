@@ -12,7 +12,7 @@ export function createRoomClient(supabase) {
     create: () => call('create_game_room', {}),
     join: code => {
       const normalized = typeof code === 'string' ? code.trim().toUpperCase() : '';
-      if (!/^[A-Z2-9]{6,12}$/.test(normalized)) throw new TypeError('Invalid room code');
+      if (!/^[A-F0-9]{32}$/.test(normalized)) throw new TypeError('Invalid room code');
       return call('join_game_room', { room_code: normalized });
     },
     view: roomId => call('get_game_room', { room_id: roomId }),

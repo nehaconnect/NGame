@@ -19,6 +19,8 @@
 
 ## Production hardening audit
 
+- Created a draft versioned SQL migration for private room and membership tables, with authenticated create/join/read functions and a capacity lock. It was executed inside a rolled-back transaction to check SQL syntax; it has not been installed in the project.
+- Function grants remain disabled. Rate limiting, membership and cross-user integration tests, live game actions, and the player interface must be completed before enabling the room operations. Six existing unit tests and the build passed; they do not verify the migration's authorization behavior.
 - Added and unit-tested a Supabase room client contract that does not accept a caller-supplied player identity. The named database RPCs have not been implemented, and this client is not yet connected to the user interface; it does not establish security on its own.
 - Six unit tests and the production build passed. These are not full-platform, live database, or multiplayer tests.
 - Added a server-intended match rules module connecting the fragment engine to turn queues, cooldowns, scoring and host-only actions. Four unit tests pass, including cross-room and non-member rejection, stale versions and preventing answers from appearing in active player views.
