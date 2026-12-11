@@ -12,6 +12,10 @@ begin
   perform set_config('request.jwt.claim.sub', alice::text, true);
   room := public.create_game_room();
   if (room->>'host_id')::uuid <> alice then raise exception 'host mismatch'; end if;
+  for attempt in 1..4 loop
+    if public.create_game_room() ? 'error' then raise exception 'valid create blocked'; end if;
+  end loop;
+  if public.create_game_room()->>'error' <> 'unavailable' then raise exception 'creation limit bypassed'; end if;
   perform set_config('request.jwt.claim.sub', outsider::text, true);
   begin
     perform public.get_game_room((room->>'id')::uuid);

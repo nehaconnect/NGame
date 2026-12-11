@@ -19,6 +19,7 @@
 
 ## Production hardening audit
 
+- Added a five-per-hour per-account room-creation limit to the draft backend. A rollback-only database trial passed the creation-limit check and a separate check running as the actual `authenticated` role: joining worked, nonmember room reads failed, and direct private-table reads were denied. The role test temporarily granted the functions only inside the rolled-back transaction. The draft is not installed; distributed abuse, concurrency, live authentication and full gameplay remain unverified.
 - Added create/join/refresh waiting-room controls connected to the Supabase client behind `VITE_ENABLE_ROOM_PREVIEW`, disabled by default. A simulated DOM test passed. The backend functions remain unapplied and disabled, so live room creation, actual players and gameplay have not been tested.
 - Ten unit tests and the build passed for this checkpoint; full-platform testing and production deployment remain pending.
 - Added isolated match-rule support for 5–30 second answer timers, withdrawal, and expiry with a 30-second cooldown and no score deduction. Nine unit tests and the build passed. This logic is not wired to a scheduler, database transaction, authenticated transport or player interface; real multiplayer and deadline enforcement remain unverified.

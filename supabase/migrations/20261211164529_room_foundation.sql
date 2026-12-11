@@ -22,16 +22,28 @@ create table ngame_private.join_limits (
   window_started timestamptz not null default now(),
   attempts integer not null default 0
 );
+create table ngame_private.create_limits (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  window_started timestamptz not null default now(),
+  attempts integer not null default 0
+);
 alter table ngame_private.rooms enable row level security;
 alter table ngame_private.room_members enable row level security;
 alter table ngame_private.join_limits enable row level security;
+alter table ngame_private.create_limits enable row level security;
 revoke all on all tables in schema ngame_private from public, anon, authenticated;
 
 create function public.create_game_room() returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare actor uuid := auth.uid(); created ngame_private.rooms; tries integer := 0;
+declare actor uuid := auth.uid(); created ngame_private.rooms; tries integer := 0; attempt_count integer;
 begin
   if actor is null then raise exception 'Authentication required' using errcode = '42501'; end if;
+  insert into ngame_private.create_limits(user_id, window_started, attempts) values (actor, now(), 1)
+  on conflict (user_id) do update set
+    attempts = case when ngame_private.create_limits.window_started <= now() - interval '1 hour' then 1 else ngame_private.create_limits.attempts + 1 end,
+    window_started = case when ngame_private.create_limits.window_started <= now() - interval '1 hour' then now() else ngame_private.create_limits.window_started end
+  returning attempts into attempt_count;
+  if attempt_count > 5 then return jsonb_build_object('error', 'unavailable'); end if;
   loop
     begin
       insert into ngame_private.rooms(host_id) values (actor) returning * into created;
