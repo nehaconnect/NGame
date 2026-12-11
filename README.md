@@ -25,7 +25,7 @@ Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABA
 
 Google sign-in additionally requires the Google provider and its OAuth credentials to be configured in Supabase Auth, with the appropriate authorized redirect URIs. The entry point is present but provider setup, username selection and the full flow are not verified.
 
-Username selection appears during registration and is confirmed after sign-in. Names are permanent and unique ignoring case; the desired name is not reserved until claimed after sign-in. Existing and Google accounts without a username are prompted to select one. The room API must still be hardened to require a claimed username server-side.
+Username selection appears during registration and is confirmed after sign-in. Names are permanent and unique ignoring case; the desired name is not reserved until claimed after sign-in. Existing and Google accounts without a username are prompted to select one. Room operations require a claimed username on the server as well as in the interface.
 
 ## Current data model
 
