@@ -15,6 +15,8 @@ Run `npm test` for the puzzle and match-rule unit tests. The server-intended rul
 
 The room client names planned Supabase RPCs. A draft migration defines create, join and read operations, but has not been installed and deliberately grants no access. Game actions, rate limiting and cross-user security tests remain outstanding. Do not expose this client in the player UI until those are complete.
 
+`test/room-foundation.sql` contains a database integration check intended to run after the draft migration inside a transaction that is rolled back. It uses simulated user IDs; it does not verify real authentication or replace end-to-end security tests.
+
 Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the NGame project's URL and publishable key. Never put a Supabase secret or service-role key in these variables. Configure the local and deployed redirect URLs in Supabase Auth before testing confirmation or recovery emails.
 
 ## Current data model

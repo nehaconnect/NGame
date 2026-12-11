@@ -19,6 +19,7 @@
 
 ## Production hardening audit
 
+- Added a transactional database integration check with three simulated users: room creation, joining, nonmember denial and disabled function grants passed. The transaction was rolled back, leaving no test users or room data. This does not test live sessions, rate limits, concurrency or gameplay.
 - Created a draft versioned SQL migration for private room and membership tables, with authenticated create/join/read functions and a capacity lock. It was executed inside a rolled-back transaction to check SQL syntax; it has not been installed in the project.
 - Function grants remain disabled. Rate limiting, membership and cross-user integration tests, live game actions, and the player interface must be completed before enabling the room operations. Six existing unit tests and the build passed; they do not verify the migration's authorization behavior.
 - Added and unit-tested a Supabase room client contract that does not accept a caller-supplied player identity. The named database RPCs have not been implemented, and this client is not yet connected to the user interface; it does not establish security on its own.
