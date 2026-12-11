@@ -45,9 +45,18 @@ export function mountWaitingRoom(container, supabase) {
     create.disabled = join.disabled = refresh.disabled = true;
     status.textContent = 'Connecting…';
     try {
-      const result = await operation();
+      let result = await operation();
       if (disposed) return;
       if (!result || typeof result.id !== 'string' || typeof result.code !== 'string') throw new Error('Invalid room response');
+      if (!Array.isArray(result.members)) {
+        // Room creation/join may succeed even if this separate refresh fails.
+        // Keep the room code available rather than prompting another creation.
+        try {
+          const roster = await rooms.view(result.id);
+          if (roster?.id === result.id && Array.isArray(roster.members)) result = roster;
+        } catch { /* A manual refresh can retry. */ }
+      }
+      if (disposed) return;
       currentRoom = result;
       details.textContent = `Room ${result.code.toUpperCase()}${Array.isArray(result.members) ? ` · ${result.members.length} of 12 players` : ''}`;
       if (Array.isArray(result.members)) {
@@ -62,7 +71,7 @@ export function mountWaitingRoom(container, supabase) {
       }
       refresh.hidden = false;
       copy.hidden = false;
-      status.textContent = 'Room connected. Gameplay is not available yet.';
+      status.textContent = Array.isArray(result.members) ? 'Room connected. Match gameplay is still in development.' : 'Room connected. Refresh to load the player list; match gameplay is still in development.';
     } catch {
       if (!disposed) status.textContent = 'Could not connect to this room. Check the code and try again.';
     } finally {

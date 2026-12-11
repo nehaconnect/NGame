@@ -27,7 +27,7 @@ test('room controls call the authenticated client and display errors safely', as
     assert.match(status.textContent, /Could not connect/);
     dispose();
     await create.listeners.click();
-    assert.equal(calls.length, 1);
+    assert.equal(calls.length, 2);
   } finally { globalThis.document = previousDocument; }
 });
 

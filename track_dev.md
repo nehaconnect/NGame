@@ -19,6 +19,8 @@
 
 ## Production hardening audit
 
+- The user confirmed the local account/room interface connected; a read-only database aggregate showed two active rooms with two members each. This supports real account room membership, but does not verify live match gameplay or all browser actions.
+- The waiting-room interface now attempts to load its player roster immediately after create/join and preserves the code if that refresh fails. Eleven unit tests and the production build passed. Gameplay, synchronized rounds and production security remain unfinished.
 - Both existing authentication accounts now have confirmed emails; actual sign-in and username selection still await user confirmation. Installed migration `20261211175814_room_player_names` to return member usernames and host status to room members without emails. The waiting-room refresh renders these names. A rollback database test passed after correcting a test assumption about simultaneous join timestamps; 11 unit tests and the build passed. A real two-browser room and live game are not yet verified.
 - Installed migration `20261211175000_require_room_username`: server-side room operations require a claimed username and their underlying implementations are inaccessible to ordinary clients. A rolled-back database check passed for unnamed and named players; the installed grants were inspected. Ten unit tests passed. Real email verification and sign-in still require an actual confirmed account.
 - Investigated the reported login: the supplied email has an account, but its email-confirmation timestamp is empty. Added an email-confirmation error message and resend button. A password-based login has not been independently verified.
