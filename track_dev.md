@@ -19,6 +19,8 @@
 
 ## Production hardening audit
 
+- Added and unit-tested a Supabase room client contract that does not accept a caller-supplied player identity. The named database RPCs have not been implemented, and this client is not yet connected to the user interface; it does not establish security on its own.
+- Six unit tests and the production build passed. These are not full-platform, live database, or multiplayer tests.
 - Added a server-intended match rules module connecting the fragment engine to turn queues, cooldowns, scoring and host-only actions. Four unit tests pass, including cross-room and non-member rejection, stale versions and preventing answers from appearing in active player views.
 - This is domain logic only: no authenticated server transport, atomic database persistence, timers, real room connections or end-to-end security tests exist yet. It is not deployed or exposed as multiplayer.
 - Added a standalone, deterministic-testable bitmap splitting engine: fragments never repeat filled cells and recombine exactly. Two automated tests passed, including malformed inputs. This engine is not yet connected to gameplay or the server.

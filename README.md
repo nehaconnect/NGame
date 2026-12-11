@@ -13,6 +13,8 @@ Open the URL printed by Vite (usually `http://localhost:5173`). For a production
 
 Run `npm test` for the puzzle and match-rule unit tests. The server-intended rules connect puzzle fragments to turn, cooldown and scoring logic, but are not connected to the running app, a trusted server or database. Their checks alone do not secure multiplayer.
 
+The room client contract names planned Supabase RPCs; those RPCs do not exist yet. Do not expose this client in the player UI until authenticated server implementations and cross-user security tests are complete.
+
 Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the NGame project's URL and publishable key. Never put a Supabase secret or service-role key in these variables. Configure the local and deployed redirect URLs in Supabase Auth before testing confirmation or recovery emails.
 
 ## Current data model

@@ -1,0 +1,26 @@
+/** Thin client for the authenticated multiplayer endpoint.
+ * Authorization, clocks, game state and answer secrecy belong to the server.
+ */
+export function createRoomClient(supabase) {
+  if (!supabase || typeof supabase.rpc !== 'function') throw new TypeError('Supabase client required');
+  async function call(name, args) {
+    const { data, error } = await supabase.rpc(name, args);
+    if (error) throw new Error('Room request failed. Please try again.');
+    return data;
+  }
+  return Object.freeze({
+    create: () => call('create_game_room', {}),
+    join: code => {
+      const normalized = typeof code === 'string' ? code.trim().toUpperCase() : '';
+      if (!/^[A-Z2-9]{6,12}$/.test(normalized)) throw new TypeError('Invalid room code');
+      return call('join_game_room', { room_code: normalized });
+    },
+    view: roomId => call('get_game_room', { room_id: roomId }),
+    action: (roomId, expectedVersion, action, answer) => {
+      if (!['raise', 'answer', 'skip', 'end'].includes(action)) throw new TypeError('Invalid action');
+      if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) throw new TypeError('Invalid version');
+      if (action === 'answer' && (typeof answer !== 'string' || answer.length > 100)) throw new TypeError('Invalid answer');
+      return call('game_action', { room_id: roomId, expected_version: expectedVersion, action_type: action, submitted_answer: action === 'answer' ? answer : null });
+    }
+  });
+}
