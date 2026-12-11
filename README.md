@@ -25,6 +25,8 @@ Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABA
 
 Google sign-in additionally requires the Google provider and its OAuth credentials to be configured in Supabase Auth, with the appropriate authorized redirect URIs. The entry point is present but provider setup, username selection and the full flow are not verified.
 
+Username selection appears during registration and is confirmed after sign-in. Names are permanent and unique ignoring case; the desired name is not reserved until claimed after sign-in. Existing and Google accounts without a username are prompted to select one. The room API must still be hardened to require a claimed username server-side.
+
 ## Current data model
 
 The application includes Supabase Auth client flows and a private room foundation, but neither has been verified end to end with real users. Realtime synchronization, server-authoritative gameplay and scoring, and admin MFA have not yet been implemented. The previous demo screens remain in the source but are not currently exposed.

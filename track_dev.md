@@ -19,6 +19,8 @@
 
 ## Production hardening audit
 
+- Investigated the reported login: the supplied email has an account, but its email-confirmation timestamp is empty. Added an email-confirmation error message and resend button. A password-based login has not been independently verified.
+- Installed migration `20261211174440_player_usernames` with a private username table, case-insensitive uniqueness, permanent claim functions and restricted access. Rollback-only SQL checks passed for uniqueness, invalid names, immutability and anonymous-user denial. Added registration and post-login username selection; the name is reserved only when claimed after sign-in, so an unavailable name must be changed at that point. Live browser verification and server enforcement of username requirements on every room RPC remain outstanding.
 - Local preview started with the configured NGame project and returned HTTP 200. Two real sign-ins and a shared room are awaiting account creation and email confirmation; no real-player match has been verified.
 - Added a copy-room-code control and kept the waiting room from being remounted on routine token refresh. Ten unit tests and the local production build passed; these do not replace browser and real-account tests.
 Older entries below are historical checkpoints; where they say the migration was unapplied or disabled, the latest installation entry supersedes them.
