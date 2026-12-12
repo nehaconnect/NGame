@@ -1,10 +1,14 @@
--- Run after match_presence in a transaction that must be rolled back.
+-- Run after 20261212010000_match_lifecycle_and_features in a transaction that must be rolled back.
 create temporary table presence_fixture(alice uuid,bob uuid,session1 uuid,session2 uuid);
 grant select on presence_fixture to authenticated;
 insert into presence_fixture values(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),gen_random_uuid());
 insert into auth.users(id) select alice from presence_fixture union all select bob from presence_fixture;
 insert into ngame_private.player_names(user_id,username) select alice,'PresenceRoleAlice' from presence_fixture union all select bob,'PresenceRoleBob' from presence_fixture;
-grant execute on function public.start_game_match(uuid,jsonb),public.get_game_round(uuid),public.game_action(uuid,integer,text,text),public.transfer_game_seat(uuid) to authenticated;
+insert into ngame_private.local_match_testers(user_id) select alice from presence_fixture union all select bob from presence_fixture;
+insert into ngame_private.word_assets(language,level,answer,meaning,example,mask) values
+  ('en',2,'AT','A preposition.','At home.','[[true,true,true],[true,true,true]]'),
+  ('en',2,'IN','A preposition.','In town.','[[true,true,true],[true,true,true]]')
+on conflict (language, answer) do nothing;
 set local role authenticated;
 do $$
 declare f record; room jsonb; game jsonb; mid uuid; denied boolean:=false;

@@ -6,8 +6,10 @@ insert into auth.users(id) select alice from local_game_fixture union all select
 insert into ngame_private.player_names(user_id,username) select alice,'LocalGameAlice' from local_game_fixture union all select bob,'LocalGameBob' from local_game_fixture union all select outsider,'LocalGameOther' from local_game_fixture;
 insert into ngame_private.local_match_testers(user_id) select alice from local_game_fixture union all select bob from local_game_fixture;
 insert into ngame_private.word_assets(language,level,answer,meaning,example,mask) values
- ('en',7,'TESTONE','Test fixture.','Test fixture.','[[true,true,true],[true,true,true]]'),
- ('en',7,'TESTONE','Test fixture.','Test fixture.','[[true,true,true],[true,true,true]]');
+ ('en',7,'TESTONE','Test fixture.','Test fixture.','[[true,true,true],[true,true,true]]')
+on conflict (language, answer) do update set disabled = false;
+-- Temporarily isolate TESTONE in this rolled-back transaction so start_game_match selects it deterministically.
+update ngame_private.word_assets set disabled = true where language = 'en' and level = 7 and answer <> 'TESTONE';
 set local role authenticated;
 do $$
 declare f record; room jsonb; match jsonb; mid uuid; view_a jsonb; view_b jsonb; result jsonb; denied boolean:=false;

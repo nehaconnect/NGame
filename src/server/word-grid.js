@@ -1,5 +1,6 @@
-// Server-only bitmap font for the initial Latin-script puzzle renderer.
-// Never send the completed bitmap to a player before the reveal.
+// Server-only bitmap font for the initial Latin-script puzzle renderer, plus
+// shared Unicode normalization and language-specific unit counting helpers.
+// Never send the completed multiplayer bitmap to a player before the reveal.
 const glyphs = {
   A:['01110','10001','10001','11111','10001','10001','10001'],
   B:['11110','10001','10001','11110','10001','10001','11110'],
@@ -32,14 +33,51 @@ const glyphs = {
 const accents = { 'Á':['A','acute'], 'É':['E','acute'], 'Í':['I','acute'], 'Ó':['O','acute'], 'Ú':['U','acute'], 'Ü':['U','diaeresis'], 'Ñ':['N','tilde'] };
 const marks = { acute:'00110', diaeresis:'01010', tilde:'01010' };
 
+const hindiClusterRegex = /[\u0904-\u0939\u0958-\u0961](?:\u094D[\u0904-\u0939\u0958-\u0961])*[\u093C\u093E-\u094C\u094D\u0951-\u0957\u0962\u0963\u0900-\u0903]*/gu;
+
+export function normalizeAnswer(word, language = 'en') {
+  if (typeof word !== 'string') return '';
+  const trimmed = word.trim().normalize('NFC');
+  if (language === 'hi' || language === 'ko') return trimmed;
+  const upper = trimmed.toLocaleUpperCase(language);
+  // Reject case expansions (e.g. ß -> SS) so distinct words never conflate.
+  if (Array.from(upper).length !== Array.from(trimmed).length) return '';
+  return upper;
+}
+
+export function countWordUnits(word, language = 'en') {
+  if (typeof word !== 'string') return 0;
+  const nfc = word.trim().normalize('NFC');
+  if (!nfc) return 0;
+  if (language === 'hi') {
+    const matches = nfc.match(hindiClusterRegex);
+    if (!matches || matches.join('') !== nfc) return 0;
+    return matches.length;
+  }
+  if (language === 'ko') {
+    const chars = Array.from(nfc);
+    if (!chars.every(ch => ch >= '\uAC00' && ch <= '\uD7A3')) return 0;
+    return chars.length;
+  }
+  if (language === 'en' || language === 'es') {
+    return Array.from(nfc).length;
+  }
+  return 0;
+}
+
+export function unitLabelForLanguage(language) {
+  if (language === 'hi') return 'akshara';
+  if (language === 'ko') return 'syllable';
+  return 'character';
+}
+
 export function wordToBitmap(word, language = 'en') {
   if (!['en','es'].includes(language)) throw new RangeError('Language renderer not available');
   if (typeof word !== 'string') throw new TypeError('Word is required');
-  const normalized = word.normalize('NFC');
-  const alphabet = language === 'es' ? /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/u : /^[A-Za-z]+$/u;
-  if (!alphabet.test(normalized)) throw new RangeError('Unsupported letter');
-  const letters = Array.from(normalized.toLocaleUpperCase(language));
-  if (letters.length < 2 || letters.length > 10) throw new RangeError('Word level unavailable');
+  const nfc = word.normalize('NFC');
+  const letters = Array.from(nfc.toLocaleUpperCase(language));
+  if (letters.length !== Array.from(nfc).length) throw new RangeError('Unsupported letter');
+  if (letters.length < 1 || letters.length > 10) throw new RangeError('Word level unavailable');
   const characters = letters.map(letter => {
     const accent = accents[letter];
     if (accent && language !== 'es') throw new RangeError('Unsupported letter');

@@ -1,18 +1,27 @@
 -- The enclosing transaction creates only test data and must be rolled back.
 do $$
-declare alice uuid:=gen_random_uuid(); bob uuid:=gen_random_uuid(); first_session uuid:=gen_random_uuid(); second_session uuid:=gen_random_uuid(); room jsonb; game jsonb; mid uuid; state jsonb; rejected boolean:=false;
+declare alice uuid:=gen_random_uuid(); bob uuid:=gen_random_uuid(); first_session uuid:=gen_random_uuid(); second_session uuid:=gen_random_uuid(); bob_session uuid:=gen_random_uuid(); room jsonb; game jsonb; mid uuid; state jsonb; rejected boolean:=false;
 begin
   insert into auth.users(id) values (alice),(bob);
+  insert into ngame_private.local_match_testers(user_id) values (alice),(bob);
+  insert into ngame_private.word_assets(language,level,answer,meaning,example,mask) values
+    ('en',2,'AT','A preposition.','At home.','[[true,true,true],[true,true,true]]'),
+    ('en',2,'IN','A preposition.','In town.','[[true,true,true],[true,true,true]]')
+  on conflict (language, answer) do nothing;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',alice,'role','authenticated','session_id',first_session)::text,true);
   perform set_config('request.jwt.claim.sub',alice::text,true); perform public.claim_username('SeatTestAlice'); room:=public.create_game_room();
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',bob,'role','authenticated','session_id',bob_session)::text,true);
   perform set_config('request.jwt.claim.sub',bob::text,true); perform public.claim_username('SeatTestBob'); perform public.join_game_room(room->>'code');
   update ngame_private.room_members set last_seen=clock_timestamp()-interval '61 seconds' where room_id=(room->>'id')::uuid and user_id=bob;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',alice,'role','authenticated','session_id',first_session)::text,true);
   perform set_config('request.jwt.claim.sub',alice::text,true);
   begin perform public.start_game_match((room->>'id')::uuid,'{"word_count":1}'); exception when others then rejected:=sqlerrm like '%two connected players%'; end;
   if not rejected then raise exception 'offline player counted'; end if;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',bob,'role','authenticated','session_id',bob_session)::text,true);
   perform set_config('request.jwt.claim.sub',bob::text,true); perform public.get_game_room((room->>'id')::uuid);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',alice,'role','authenticated','session_id',first_session)::text,true);
   perform set_config('request.jwt.claim.sub',alice::text,true); game:=public.start_game_match((room->>'id')::uuid,'{"word_count":1}'); mid:=(game->>'match_id')::uuid;
   update ngame_private.matches set countdown_until=clock_timestamp()-interval '1 second' where id=mid;
-  perform set_config('request.jwt.claims',jsonb_build_object('sub',alice,'role','authenticated','session_id',first_session)::text,true);
   state:=public.get_game_round(mid);
   if state ? 'error' then raise exception 'first session failed'; end if;
   insert into ngame_private.answer_queue(match_id,user_id) values (mid,alice),(mid,bob);

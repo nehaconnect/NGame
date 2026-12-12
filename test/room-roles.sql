@@ -4,6 +4,10 @@ create temporary table room_test_fixture (alice uuid, bob uuid, outsider uuid, r
 grant select, update on room_test_fixture to authenticated;
 insert into room_test_fixture (alice, bob, outsider) values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid());
 insert into auth.users (id) select alice from room_test_fixture union all select bob from room_test_fixture union all select outsider from room_test_fixture;
+insert into ngame_private.player_names (user_id, username)
+  select alice, 'RoleRoomAlice' from room_test_fixture
+  union all select bob, 'RoleRoomBob' from room_test_fixture
+  union all select outsider, 'RoleRoomOther' from room_test_fixture;
 grant execute on function public.create_game_room(), public.join_game_room(text), public.get_game_room(uuid) to authenticated;
 set local role authenticated;
 do $$

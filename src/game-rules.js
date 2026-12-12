@@ -9,7 +9,7 @@ export function createMatch({ roomId, hostId, players, word, bitmap, language = 
   const normalizedWord = word.normalize('NFC').toLocaleUpperCase(language);
   if (Array.from(normalizedWord).length !== Array.from(word.normalize('NFC')).length) throw new Error('Unsupported word');
   const mask = bitmap ?? wordToBitmap(word, language);
-  if (!/^[A-ZÁÉÍÓÚÜÑ]{2,10}$/u.test(normalizedWord)) throw new Error('Unsupported word');
+  if (!/^[A-ZÁÉÍÓÚÜÑ]{1,10}$/u.test(normalizedWord)) throw new Error('Unsupported word');
   if (!Number.isInteger(answerSeconds) || answerSeconds < 5 || answerSeconds > 30) throw new Error('Invalid answer timer');
   return { roomId, hostId, players: [...players], word: normalizedWord, fragments: splitBitmap(mask, fragments, random), phase: 'playing', queue: [], answerSeconds, answerDeadline: null, scores: Object.fromEntries(players.map(id => [id, 0])), cooldowns: {}, version: 0 };
 }

@@ -13,9 +13,18 @@ test('Latin word masks produce stable non-empty fragments and preserve accents',
   assert.ok(fragments.every(fragment => fragment.flat().some(Boolean)));
 });
 
-test('unsupported scripts and invalid levels fail instead of substitution', () => {
+test('Level 1 single characters work cleanly across EN/ES while unsupported scripts and invalid levels fail', () => {
+  const enL1 = wordToBitmap('A', 'en');
+  assert.equal(enL1.length, 9);
+  assert.equal(enL1[0].length, 5);
+  assert.deepEqual(combineFragments(splitBitmap(enL1, 5, () => 0.3)), enL1);
+
+  const esL1 = wordToBitmap('Ñ', 'es');
+  assert.equal(esL1.length, 9);
+  assert.deepEqual(combineFragments(splitBitmap(esL1, 5, () => 0.3)), esL1);
+
   assert.throws(() => wordToBitmap('사랑', 'ko'), /not available/);
-  assert.throws(() => wordToBitmap('A', 'en'), /level/);
+  assert.throws(() => wordToBitmap('ABCDEFGHIJK', 'en'), /level/);
   assert.throws(() => wordToBitmap('NIÑO', 'en'), /Unsupported/);
   assert.throws(() => wordToBitmap('ß', 'es'), /Unsupported/);
 });

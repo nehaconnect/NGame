@@ -3,15 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#07090d" />
-    <meta name="description" content="NGame — social word games that light up every room." />
+    <meta name="theme-color" content="#05060A" />
+    <meta name="description" content="NGame — Play. Learn. Compete. Together. Discover interactive solo and multiplayer games." />
     <title>NGame — Play. Learn. Compete.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <div class="ambient ambient-cyan"></div><div class="ambient ambient-pink"></div>
+    <div class="atmosphere" aria-hidden="true">
+      <div class="smoke smoke-cyan-tl"></div>
+      <div class="smoke smoke-purple-tr"></div>
+      <div class="smoke smoke-magenta-br"></div>
+      <div class="smoke smoke-teal-bl"></div>
+      <div class="smoke-grid"></div>
+    </div>
     <div id="app"></div>
-    <div id="toast" aria-live="polite"></div>
+    <div id="notification-portal"></div>
+    <div id="modal-portal"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="./src/auth-app.js"></script>
   </body>
 </html>
